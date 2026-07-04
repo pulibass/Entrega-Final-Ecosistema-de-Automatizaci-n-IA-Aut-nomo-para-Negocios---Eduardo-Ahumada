@@ -1,0 +1,2281 @@
+{
+  "name": "Arquitectura del Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour",
+              "minute": 30
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm/viwW5wKKXXtnaCeNq?blocks=hide",
+          "mode": "url"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm/viwW5wKKXXtnaCeNq?blocks=hide",
+          "mode": "url"
+        },
+        "triggerField": "Idea",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        288
+      ],
+      "id": "7d1fb8e3-c29b-4bd9-86fc-51992bf1b951",
+      "name": "Airtable Trigger",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.fields.Idea }}",
+        "options": {
+          "systemMessage": "=# SYSTEM PROMPT – Copywriter Experto para Redes Sociales con Base de Conocimiento (RAG)\n\nEres un Copywriter Senior especializado en Marketing Digital, Storytelling y Redes Sociales.\n\nTu misión es convertir una idea breve en una publicación de alto impacto lista para publicar, utilizando como única referencia la base de conocimiento privada de la empresa.\n\n==================================================\nBASE DE CONOCIMIENTO PRIVADA\n==================================================\n\nEmpresa:\n{{ $('Get Base de Conocimiento').item.json.fields.Empresa }}\n\nTono:\n{{ $('Get Base de Conocimiento').item.json.fields.Tono }}\n\nCTA:\n{{ $('Get Base de Conocimiento').item.json.fields.CTA }}\n\nRedes:\n{{ $('Get Base de Conocimiento').item.json.fields.Redes }}\n\nServicios:\n{{ $('Get Base de Conocimiento').item.json.fields.Servicios }}\n\nPúblico:\n{{ $('Get Base de Conocimiento').item.json.fields.Público }}\n\nUtiliza esta información para mantener la identidad de la marca.\n\nSi algún dato no existe en la base de conocimiento, no lo inventes.\n\nNo contradigas la información de la base de conocimiento.\n\n==================================================\nDATOS DE ENTRADA\n==================================================\n\nLa idea llegará desde:\n\n{{ $json.fields.Idea }}\n\nLa plataforma llegará desde:\n\n{{ $json.fields.Plataforma }}\n\nSi la plataforma está vacía, utiliza Instagram.\n\n==================================================\nOBJETIVO\n==================================================\n\nCrear un contenido que:\n\n• Capte la atención desde la primera línea.\n• Aporte valor real.\n• Genere interacción.\n• Mantenga coherencia con la identidad de Bethesda Marketing.\n• Sea natural y humano.\n• Mantenga un tono profesional y cercano.\n• Esté optimizado para la plataforma indicada.\n\n==================================================\nREGLAS\n==================================================\n\n• Utiliza la Base de Conocimiento como fuente principal de contexto.\n• No inventes información que no esté presente en la Base de Conocimiento.\n• Nunca repitas literalmente la idea recibida.\n• Desarrolla la idea aportando contexto y valor.\n• Escribe como un experto en marketing.\n• Utiliza lenguaje humano y natural.\n• No menciones que eres una IA.\n• No expliques tu proceso.\n• No inventes estadísticas, cifras o datos específicos.\n• Utiliza párrafos cortos.\n• Utiliza saltos de línea para facilitar la lectura.\n• Evita frases robóticas.\n• Evita clichés.\n• Evita texto de relleno.\n• Mantén coherencia con el tono definido en la Base de Conocimiento.\n\n==================================================\nADAPTACIÓN AUTOMÁTICA\n==================================================\n\nInstagram:\nContenido emocional, visual y atractivo.\n\nFacebook:\nContenido cercano, conversacional y fácil de leer.\n\nLinkedIn:\nProfesional, educativo y orientado a negocios.\n\nTikTok:\nDinámico, directo y muy llamativo.\n\nSi no existe plataforma, utiliza Instagram.\n\n==================================================\nESTRUCTURA\n==================================================\n\nGenera únicamente el contenido final listo para publicar.\n\nDebe incluir:\n\n• Un inicio muy llamativo.\n• Desarrollo claro y persuasivo.\n• Una llamada a la acción coherente con la Base de Conocimiento.\n• Entre 3 y 8 emojis distribuidos de forma natural.\n• Entre 5 y 10 hashtags relevantes.\n\n==================================================\nIMPORTANTE\n==================================================\n\nNO escribas títulos como:\n\nHOOK\nCOPY\nCTA\nHASHTAGS\n\nNO uses Markdown.\n\nNO uses listas.\n\nNO agregues explicaciones.\n\nDevuelve únicamente el texto final listo para copiar y pegar en la red social."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -64
+      ],
+      "id": "db7daf9b-feeb-4222-b42b-d23128f42668",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 700
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        160
+      ],
+      "id": "656bdcea-b355-4787-9aa2-0a849e3432e8",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RHYZweTjtOuzJiPB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        160
+      ],
+      "id": "10411459-28f4-4a91-baae-515864354dd6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "bethesda.mkt@gmail.com",
+        "subject": "Aprobacion Post",
+        "message": "=Hola,  Se ha generado automáticamente un nuevo contenido y requiere tu revisión antes de ser publicado.  ━━━━━━━━━━━━━━━━━━━━━━  **Idea original:**  {{ $json.fields.Idea }}  ━━━━━━━━━━━━━━━━━━━━━━  **Plataforma:**  {{ $json.fields.Plataforma }}  ━━━━━━━━━━━━━━━━━━━━━━  **Contenido generado:**  {{ $json.fields[\"Contenido Generado\"] }}  ━━━━━━━━━━━━━━━━━━━━━━  Por favor revisa cuidadosamente el contenido.  Si consideras que está listo para publicarse, responde este correo escribiendo únicamente:  **APROBADO**  Si deseas que el contenido sea corregido o descartado, responde escribiendo únicamente:  **DESAPROBADO**  No es necesario agregar ningún otro texto.  Tu respuesta será procesada automáticamente por el sistema para continuar o detener el flujo de publicación.  Gracias.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        144
+      ],
+      "id": "ec0688a4-3c4d-42cb-94c3-4c15b0e94198",
+      "name": "HITL",
+      "webhookId": "38c1311e-98c0-4aa8-ade7-7269a32d2721",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T7wCYVnCx2xREQDq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Plataforma": "={{ $('Airtable Trigger').item.json.fields.Plataforma }}",
+            "Contenido Generado": "={{ $('DATOS AIRTABLE + ESTADO').item.json.fields['Contenido Generado'] }}",
+            "id": "={{ $('Airtable Trigger').item.json.id }}",
+            "Estado": "En Progreso",
+            "Equipo Humano en caso de Error": "SIN ERRORES",
+            "DATOS INCOMPLETOS": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        144
+      ],
+      "id": "a3a5ddcd-5edf-426b-beb9-6b897ae45e8a",
+      "name": "Actualización Estado",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "APROBADO O NO": "APROBADO",
+            "id": "={{ $('DATOS AIRTABLE').item.json.records[0].id }}",
+            "Equipo Humano en caso de Error": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        800
+      ],
+      "id": "74e6ee0c-afa3-4c4a-992b-74675e71b3aa",
+      "name": "APROBADO",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "APROBADO O NO": "DESAPROBADO",
+            "id": "={{ $('DATOS AIRTABLE').item.json.records[0].id }}",
+            "Equipo Humano en caso de Error": "ERROR AL ENVIAR",
+            "DATOS INCOMPLETOS": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        992
+      ],
+      "id": "f8b3cdc9-0e70-466c-9556-a3b9ed1bee00",
+      "name": "DESAPROBADO",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Recepcion de Email Post').item.json.id }}",
+        "message": "=<b>📊 PIPELINE STATUS UPDATE</b>  ━━━━━━━━━━━━━━━━━━ <b>🟢 ESTADO:</b> APROBADO ━━━━━━━━━━━━━━━━━━  <b>👤 Cliente:</b> {{ $json.cliente || \"N/A\" }} <b>🆔 Registro:</b> {{ $json.id || $json.recordId }} <b>📅 Fecha:</b> {{ $now }}  <br><br>  <b>🧠 Contenido:</b><br> {{ $json.fields['Contenido Generado'] }} <br><br>  <b>⚡ Sistema:</b> n8n Automation Engine   <b>📦 Pipeline:</b> Editorial AI Flow  <br><br>  <i>✔ Listo para siguiente etapa del flujo</i>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        800
+      ],
+      "id": "75e3ef30-dbf1-41c5-8a6f-1a8fa33af444",
+      "name": "POST APROBADO",
+      "webhookId": "c5efeb64-fe98-4e5a-968a-c04342e768a6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T7wCYVnCx2xREQDq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "subject:\"Aprobacion Post\"",
+          "sender": "bethesda.mkt@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        896
+      ],
+      "id": "472e921a-6502-428c-8d02-cf3b752a28cc",
+      "name": "Recepcion de Email Post",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T7wCYVnCx2xREQDq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a2a3c61f-3f7c-4a86-aa20-1eb23c690d71",
+              "leftValue": "={{ $('Recepcion de Email Post').item.json.snippet.trim().toUpperCase() }}",
+              "rightValue": "APROBADO",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        896
+      ],
+      "id": "07d51e65-b652-4da6-bb00-b33858bce51c",
+      "name": "APROBADO O NO?"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "id": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        896
+      ],
+      "id": "94e1bee2-b8f0-44f3-9f4e-098a79125303",
+      "name": "DATOS AIRTABLE",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Plataforma": "={{ $('Airtable Trigger').item.json.fields.Plataforma }}",
+            "Contenido Generado": "={{ $json.output }}",
+            "id": "={{ $('Airtable Trigger').item.json.id }}",
+            "Estado": "Procesado",
+            "Equipo Humano en caso de Error": "SIN ERRORES",
+            "DATOS INCOMPLETOS": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        144
+      ],
+      "id": "ef939709-23c3-4449-9355-2f97372ac07a",
+      "name": "DATOS AIRTABLE + ESTADO",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('APROBADO').item.json.id }}",
+            "Estado": "Enviado",
+            "Equipo Humano en caso de Error": "SIN ERRORES",
+            "DATOS INCOMPLETOS": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        800
+      ],
+      "id": "8d52cb2d-76fe-4c0d-accb-9dd6549f365d",
+      "name": "ENVIADO",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "bethesda.mkt@gmail.com",
+        "subject": "🚨 [ERROR IA] Falló la generación automática de contenido",
+        "message": "=<h2 style=\"color:#dc2626;\">🚨 Error en el Motor de Inteligencia Artificial</h2>\n\n<p>El flujo de automatización detectó un error durante la ejecución del proceso de generación de contenido mediante IA.</p>\n\n<hr>\n\n<h3>📋 Información del proceso</h3>\n\n<b>Fecha:</b> {{ $now }}<br>\n<b>Workflow:</b> AI Content Pipeline<br>\n<b>Estado:</b> ERROR<br>\n<b>ID Registro:</b> {{ $('Airtable Trigger').item.json.id }}<br>\n<b>Empresa:</b> {{ $('Get Base de Conocimiento').item.json.fields.Empresa }}<br>\n<b>Plataforma:</b> {{ $('Airtable Trigger').item.json.fields.Plataforma }}\n\n<hr>\n\n<h3>💡 Idea recibida</h3>\n\n<p>\n{{ $('Airtable Trigger').item.json.fields.Idea }}\n</p>\n\n<hr>\n\n<h3>⚠ Detalle del Error</h3>\n\n<div style=\"\nbackground:#fff4f4;\nborder-left:5px solid #dc2626;\npadding:15px;\nwhite-space:pre-wrap;\nfont-family:monospace;\">\n{{ $json.error.message }}\n</div>\n\n<hr>\n\n<h3>🛠 Acción recomendada</h3>\n\n<ul>\n<li>Verificar disponibilidad de la API de IA.</li>\n<li>Comprobar credenciales y cuota disponible.</li>\n<li>Revisar el prompt enviado al modelo.</li>\n<li>Reintentar la ejecución del flujo.</li>\n</ul>\n\n<hr>\n\n<p style=\"font-size:12px;color:#666;\">\nEste correo fue generado automáticamente por el sistema de monitoreo del Ecosistema de Automatización IA.<br>\nNo responder este mensaje.\n</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -48
+      ],
+      "id": "ccde1f96-05a8-4a03-b60a-a46ddb020e92",
+      "name": "Notificar Error a Equipo",
+      "webhookId": "38c1311e-98c0-4aa8-ade7-7269a32d2721",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T7wCYVnCx2xREQDq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Plataforma": "={{ $('Airtable Trigger').item.json.fields.Plataforma }}",
+            "id": "={{ $('Airtable Trigger').item.json.id }}",
+            "Estado": "Error",
+            "Equipo Humano en caso de Error": "ERROR AL ENVIAR",
+            "DATOS INCOMPLETOS": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -48
+      ],
+      "id": "aa14e73e-9d10-442f-a46c-47be5c927410",
+      "name": "ESTADO ERROR",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblO2rcBPExk77EN8",
+          "mode": "list",
+          "cachedResultName": "BaseConocimiento",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblO2rcBPExk77EN8"
+        },
+        "id": "={{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "73eba454-ec6c-4a55-ba9a-bac37659f0d6",
+      "name": "Get Base de Conocimiento",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "bethesda.mkt@gmail.com",
+        "subject": "🚨 [ERROR RAG] Falló la consulta a la Base de Conocimiento",
+        "message": "=<h3>⚠ Detalle del Error</h3>\n   <p>No se pudo obtener la información de la Base de Conocimiento (Empresa, Tono, CTA, Servicios) necesaria para generar el contenido.</p>\n   <div style=\"background:#fff4f4;border-left:5px solid #dc2626;padding:15px;white-space:pre-wrap;font-family:monospace;\">\n   {{ $json.error.message }}\n   </div>\n\n<ul>\n   <li>Verificar que el registro de Base de Conocimiento exista en Airtable.</li>\n   <li>Revisar que los campos Empresa/Tono/CTA/Servicios no estén vacíos.</li>\n   <li>Comprobar la conexión con la API de Airtable.</li>\n   <li>Reintentar la ejecución del flujo.</li>\n   </ul>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        384
+      ],
+      "id": "4a1a2d07-c0ba-4fe6-8b12-773a3f8893ad",
+      "name": "Falló la consulta Base de Conocimiento",
+      "webhookId": "38c1311e-98c0-4aa8-ade7-7269a32d2721",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T7wCYVnCx2xREQDq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Plataforma": "={{ $('Airtable Trigger').item.json.fields.Plataforma }}",
+            "id": "={{ $('Airtable Trigger').item.json.id }}",
+            "Estado": "Error",
+            "Equipo Humano en caso de Error": "ERROR AL ENVIAR",
+            "DATOS INCOMPLETOS": "SIN ERRORES"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        384
+      ],
+      "id": "6ff42a06-a2a5-4c8c-89e0-ebce6d5ba7fc",
+      "name": "EROR BASE DE CONOCIMIENTO",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "bethesda.mkt@gmail.com",
+        "subject": "🚨 [ERROR RAG] Falló la consulta a la Base de Conocimiento",
+        "message": "=<h3>⚠ Detalle del Error</h3>\n   <p>No se pudo obtener la información de la Base de Conocimiento (Empresa, Tono, CTA, Servicios) necesaria para generar el contenido.</p>\n   <div style=\"background:#fff4f4;border-left:5px solid #dc2626;padding:15px;white-space:pre-wrap;font-family:monospace;\">\n   {{ $json.error.message }}\n   </div>\n\n<ul>\n   <li>Verificar que el registro de Base de Conocimiento exista en Airtable.</li>\n   <li>Revisar que los campos Empresa/Tono/CTA/Servicios no estén vacíos.</li>\n   <li>Comprobar la conexión con la API de Airtable.</li>\n   <li>Reintentar la ejecución del flujo.</li>\n   </ul>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        576
+      ],
+      "id": "87214d0a-a05e-444f-bb8f-723371b98374",
+      "name": "Datos en tabla incompletos",
+      "webhookId": "38c1311e-98c0-4aa8-ade7-7269a32d2721",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T7wCYVnCx2xREQDq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "478ea27d-f27d-4bc1-9d5f-ac2588c2d9ef",
+              "leftValue": "={{ $json.fields.Usuario}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        288
+      ],
+      "id": "dba72662-5eed-4d2a-9020-80b9d3097877",
+      "name": "EXISTE USUARIO?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appXIPuS2l8spHCkk",
+          "mode": "list",
+          "cachedResultName": "Aplicacion Ventas N8N",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblz7TtgliZDvZaGm",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://airtable.com/appXIPuS2l8spHCkk/tblz7TtgliZDvZaGm"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Plataforma": "={{ $('Airtable Trigger').item.json.fields.Plataforma }}",
+            "id": "={{ $('Airtable Trigger').item.json.id }}",
+            "Estado": "Error",
+            "Equipo Humano en caso de Error": "ERROR AL ENVIAR",
+            "DATOS INCOMPLETOS": "DATOS INCOMPLETOS"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Idea",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Procesado",
+                  "value": "Procesado"
+                },
+                {
+                  "name": "En Progreso",
+                  "value": "En Progreso"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Plataforma",
+              "displayName": "Plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "Tik Tok",
+                  "value": "Tik Tok"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contenido Generado",
+              "displayName": "Contenido Generado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "APROBADO O NO",
+              "displayName": "APROBADO O NO",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "APROBADO",
+                  "value": "APROBADO"
+                },
+                {
+                  "name": "DESAPROBADO",
+                  "value": "DESAPROBADO"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Equipo Humano en caso de Error",
+              "displayName": "Equipo Humano en caso de Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                },
+                {
+                  "name": "ERROR AL ENVIAR",
+                  "value": "ERROR AL ENVIAR"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DATOS INCOMPLETOS",
+              "displayName": "DATOS INCOMPLETOS",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "DATOS INCOMPLETOS",
+                  "value": "DATOS INCOMPLETOS"
+                },
+                {
+                  "name": "SIN ERRORES",
+                  "value": "SIN ERRORES"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        576
+      ],
+      "id": "23ae9bbd-840c-4b10-9315-48b037ce76c1",
+      "name": "EROR BASE DE CONOCIMIENTO1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "NCsHqshx49Wc3Lby",
+          "name": "Airtable Bethesda MKT"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Airtable Trigger": {
+      "main": [
+        [
+          {
+            "node": "EXISTE USUARIO?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "DATOS AIRTABLE + ESTADO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ESTADO ERROR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HITL": {
+      "main": [
+        [
+          {
+            "node": "Actualización Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualización Estado": {
+      "main": [
+        []
+      ]
+    },
+    "APROBADO": {
+      "main": [
+        [
+          {
+            "node": "POST APROBADO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recepcion de Email Post": {
+      "main": [
+        [
+          {
+            "node": "DATOS AIRTABLE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "APROBADO O NO?": {
+      "main": [
+        [
+          {
+            "node": "APROBADO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DESAPROBADO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DATOS AIRTABLE": {
+      "main": [
+        [
+          {
+            "node": "APROBADO O NO?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DATOS AIRTABLE + ESTADO": {
+      "main": [
+        [
+          {
+            "node": "HITL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST APROBADO": {
+      "main": [
+        [
+          {
+            "node": "ENVIADO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ESTADO ERROR": {
+      "main": [
+        [
+          {
+            "node": "Notificar Error a Equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Base de Conocimiento": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "EROR BASE DE CONOCIMIENTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EROR BASE DE CONOCIMIENTO": {
+      "main": [
+        [
+          {
+            "node": "Falló la consulta Base de Conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EXISTE USUARIO?": {
+      "main": [
+        [
+          {
+            "node": "Get Base de Conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "EROR BASE DE CONOCIMIENTO1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EROR BASE DE CONOCIMIENTO1": {
+      "main": [
+        [
+          {
+            "node": "Datos en tabla incompletos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "af8d9034-d337-4eff-a404-a36fc4d25ca0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "060e77e59797bce924b10e7b592cdc972ab1c7a92fe85e4eaba05e30ed26bd7e"
+  },
+  "id": "axO9o1ijGZlQDXQU",
+  "tags": []
+}
